@@ -9,7 +9,7 @@ import { writePlatformSmokeAggregate } from './aggregate-platform-smoke.js';
 import { validatePrepushReleaseReport } from './prepush-release-report.js';
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..');
-const semver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$/;
+const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 function optionValue(args, name) {
   const index = args.indexOf(name);
   return index === -1 ? undefined : args[index + 1];
@@ -50,7 +50,7 @@ function readJson(filePath, label) {
 }
 
 function readCandidate(version) {
-  if (!version || !semver.test(version)) fail('version must be valid SemVer without a leading v');
+  if (!version || !stableVersion.test(version)) fail('version must use MAJOR.MINOR.PATCH without a leading v');
   const packageVersion = JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8')).version;
   if (packageVersion !== version) fail(`package.json version ${packageVersion} does not match requested candidate ${version}; create and commit the version-first candidate before release preparation`);
   const status = run('git', ['status', '--porcelain'], { capture: true }).trim();
