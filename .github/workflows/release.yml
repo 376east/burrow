@@ -53,6 +53,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          source scripts/stable-release.sh
           COMMIT=$(git rev-parse HEAD)
           test "$COMMIT" = "$(git rev-parse "$GITHUB_SHA^{commit}")"
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
@@ -66,6 +67,7 @@ jobs:
           jq -e --arg version "$VERSION" '.version == $version and .packages[""].version == $version' package-lock.json >/dev/null
           node scripts/changelog-release-notes.js --current "$VERSION" --output "$RUNNER_TEMP/release-notes.md"
           RELEASES=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | [.tag_name,.draft,.prerelease] | @tsv')
+          PREVIOUS_TAG=$(highest_stable_tag "$TAG" <<< "$RELEASES")
           TAG_OBJECT=
           ALREADY_PUBLISHED=false
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
@@ -79,16 +81,16 @@ jobs:
               echo "Release $TAG is already published."
               ALREADY_PUBLISHED=true
             else
-              test "$COMMIT" = "$(git ls-remote origin refs/heads/master | awk '{print $1}')"
-              PASSED=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
-                -f branch=master -f event=push -f head_sha="$COMMIT" -f status=success -F per_page=1 --jq '.total_count')
-              if [[ "$PASSED" == 0 ]]; then
+              require_on_master "$COMMIT"
+              require_newer_tag "$TAG" "$PREVIOUS_TAG"
+              CONCLUSION=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+                -f branch=master -f event=push -f head_sha="$COMMIT" -F per_page=1 --jq '.workflow_runs[0].conclusion')
+              if [[ "$CONCLUSION" != success ]]; then
                 echo "Wait for master CI to pass for $COMMIT before publishing." >&2
                 exit 1
               fi
             fi
           fi
-          PREVIOUS_TAG=$(awk -F '\t' -v tag="$TAG" '$1 != tag && $2 == "false" && $3 == "false" { print $1; exit }' <<< "$RELEASES")
           PREVIOUS_VERSION=${PREVIOUS_TAG#v}
           printf 'tag=%s\nversion=%s\ncommit=%s\ntag_object=%s\nalready_published=%s\nprevious_tag=%s\nprevious_version=%s\n' "$TAG" "$VERSION" "$COMMIT" "$TAG_OBJECT" "$ALREADY_PUBLISHED" "$PREVIOUS_TAG" "$PREVIOUS_VERSION" >> "$GITHUB_OUTPUT"
 
@@ -341,6 +343,9 @@ jobs:
     if: github.event_name == 'push' && needs.verify.outputs.already_published == 'false'
     needs: [verify, verify-evidence]
     runs-on: ubuntu-latest
+    concurrency:
+      group: publish-stable-release
+      queue: max
     permissions:
       contents: write
     # Repository environment rules apply to this tag deployment.
@@ -370,15 +375,25 @@ jobs:
           TAG: ${{ needs.verify.outputs.tag }}
           COMMIT: ${{ needs.verify.outputs.commit }}
           TAG_OBJECT: ${{ needs.verify.outputs.tag_object }}
+          PREVIOUS_TAG: ${{ needs.verify.outputs.previous_tag }}
         shell: bash
         run: |
           set -euo pipefail
+          source scripts/stable-release.sh
           jq -e --arg tag "$TAG" --arg commit "$COMMIT" '.candidate.tag == $tag and .candidate.commit == $commit' release-evidence/prepush-release-report.json >/dev/null
           test "$COMMIT" = "$(git rev-parse HEAD)"
           (cd release-assets && sha256sum --check SHA256SUMS.txt)
           verify_remote_candidate() {
-            test "$COMMIT" = "$(git ls-remote origin refs/heads/master | awk '{print $1}')"
+            require_on_master "$COMMIT"
             test "$TAG_OBJECT" = "$(git ls-remote origin "refs/tags/$TAG" | awk '{print $1}')"
+            local releases previous
+            releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | [.tag_name,.draft,.prerelease] | @tsv')
+            previous=$(highest_stable_tag <<< "$releases")
+            require_newer_tag "$TAG" "$previous"
+            if [[ "$previous" != "$PREVIOUS_TAG" ]]; then
+              echo "The upgrade baseline changed to ${previous:-none}. Rerun verification against it." >&2
+              return 1
+            fi
           }
           test -n "$TAG_OBJECT"
           test "$TAG_OBJECT" = "$(git ls-remote origin "refs/tags/$TAG" | awk '{print $1}')"

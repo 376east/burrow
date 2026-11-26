@@ -1,6 +1,6 @@
 # Release runbook
 
-To publish Burrow, push an annotated `vMAJOR.MINOR.PATCH` tag for the current `master` commit after its CI passes. GitHub Actions checks that exact revision and its installers on three platforms, uploads verified assets to a draft, and checks their names and SHA-256 digests before publishing the release as Latest.
+To publish Burrow, push an annotated `vMAJOR.MINOR.PATCH` tag for a commit that passed push CI on `master`. GitHub Actions checks that exact revision and its installers on three platforms, uploads verified assets to a draft, and checks their names and SHA-256 digests before publishing the release as Latest.
 
 ## Prepare an exact candidate
 
@@ -41,11 +41,11 @@ Use manual dispatch to verify a pushed candidate branch. The workflow checks the
 gh workflow run release.yml --ref <candidate-branch> -f version=<version> -f commit=<candidate-sha>
 ```
 
-After merging into `master`, wait for its push CI to pass. Push a single new annotated tag on that exact commit.
+After merging into `master`, wait for push CI on the intended commit to pass. Tag that exact commit. Other changes can merge while the release builds.
 
 ```bash
 git fetch origin master
-git tag -a v<version> origin/master -m "Release v<version>"
+git tag -a v<version> <verified-sha> -m "Release v<version>"
 git push origin refs/tags/v<version>
 ```
 
@@ -58,7 +58,7 @@ Official release builds also require these GitHub repository variables:
 
 Before every public release, open PostHog **Settings → Project → General** and confirm that IP capture remains disabled, person profiles remain unused, and retention does not exceed 12 months. The workflow refuses to package without the project token, but hosted privacy settings require a manual owner check.
 
-Each platform tests an upgrade from the previous public stable release when one exists. Release notes come from the matching `CHANGELOG.md` section. A rerun skips an already published release. An upload or asset verification failure leaves the tag and draft in place. Review an incomplete draft before retrying. The workflow rejects an existing draft and preserves its assets.
+Each platform tests an upgrade from the highest published stable version when one exists. Publication runs one at a time and requires a newer version. If another release changes the upgrade baseline during the run, rerun the checks against the new baseline. Release notes come from the matching `CHANGELOG.md` section. An upload or asset verification failure leaves the tag and draft in place for review.
 
 ## Failure and rollback
 
