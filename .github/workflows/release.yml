@@ -2,7 +2,7 @@ name: Build and Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
     inputs:
       version:
@@ -26,6 +26,9 @@ jobs:
     name: Verify exact release candidate
     if: github.event_name == 'workflow_dispatch' || (github.event.created && !github.event.deleted)
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
     outputs:
       tag: ${{ steps.candidate.outputs.tag }}
       version: ${{ steps.candidate.outputs.version }}
@@ -57,8 +60,7 @@ jobs:
           else
             test "$COMMIT" = "$REQUESTED_COMMIT"
           fi
-          IDENTIFIER='(0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)'
-          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-$IDENTIFIER(\.$IDENTIFIER)*)?$ ]]
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           TAG="v$VERSION"
           jq -e --arg version "$VERSION" '.version == $version' package.json >/dev/null
           jq -e --arg version "$VERSION" '.version == $version and .packages[""].version == $version' package-lock.json >/dev/null
@@ -71,12 +73,19 @@ jobs:
             REMOTE_TAG=$(git ls-remote --exit-code origin "refs/tags/$TAG" "refs/tags/$TAG^{}")
             TAG_OBJECT=$(awk -v ref="refs/tags/$TAG" '$2 == ref { print $1 }' <<< "$REMOTE_TAG")
             TAG_COMMIT=$(awk -v ref="refs/tags/$TAG^{}" '$2 == ref { print $1 }' <<< "$REMOTE_TAG")
-            test "$COMMIT" = "${TAG_COMMIT:-$TAG_OBJECT}"
+            test -n "$TAG_OBJECT"
+            test "$COMMIT" = "$TAG_COMMIT"
             if awk -F '\t' -v tag="$TAG" '$1 == tag && $2 == "false" { found = 1 } END { exit !found }' <<< "$RELEASES"; then
               echo "Release $TAG is already published."
               ALREADY_PUBLISHED=true
             else
               test "$COMMIT" = "$(git ls-remote origin refs/heads/master | awk '{print $1}')"
+              PASSED=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+                -f branch=master -f event=push -f head_sha="$COMMIT" -f status=success -F per_page=1 --jq '.total_count')
+              if [[ "$PASSED" == 0 ]]; then
+                echo "Wait for master CI to pass for $COMMIT before publishing." >&2
+                exit 1
+              fi
             fi
           fi
           PREVIOUS_TAG=$(awk -F '\t' -v tag="$TAG" '$1 != tag && $2 == "false" && $3 == "false" { print $1; exit }' <<< "$RELEASES")
@@ -385,14 +394,8 @@ jobs:
           fi
 
           node scripts/changelog-release-notes.js --current "${TAG#v}" --output release-notes.md
-          RELEASE_FLAGS=()
-          LATEST=--latest
-          if [[ "$TAG" == *-* ]]; then
-            RELEASE_FLAGS=(--prerelease)
-            LATEST=--latest=false
-          fi
           verify_remote_candidate
-          gh release create "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "${TAG#v}" --notes-file release-notes.md --draft "${RELEASE_FLAGS[@]}"
+          gh release create "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "${TAG#v}" --notes-file release-notes.md --draft
           RELEASE_ID=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json databaseId,isDraft --jq 'select(.isDraft) | .databaseId')
           [[ "$RELEASE_ID" =~ ^[0-9]+$ ]]
           for asset in release-assets/*; do
@@ -403,5 +406,5 @@ jobs:
             LC_ALL=C sort > "$RUNNER_TEMP/uploaded-release-assets.tsv"
           diff -u "$RUNNER_TEMP/expected-release-assets.tsv" "$RUNNER_TEMP/uploaded-release-assets.tsv"
           verify_remote_candidate
-          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft=false "$LATEST" "${RELEASE_FLAGS[@]}"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft=false --latest
           test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = false

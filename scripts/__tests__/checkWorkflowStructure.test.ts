@@ -23,7 +23,11 @@ describe('offline workflow structure enforcement', () => {
   });
 
   it.each([
-    ['branch push trigger', "tags: ['v*']", "branches: [master]\n    tags: ['v*']"],
+    ['branch push trigger', "tags: ['v[0-9]+.[0-9]+.[0-9]+']", "branches: [master]\n    tags: ['v[0-9]+.[0-9]+.[0-9]+']"],
+    ['preview tags', "tags: ['v[0-9]+.[0-9]+.[0-9]+']", "tags: ['v*']"],
+    ['lightweight tags', 'test "$COMMIT" = "$TAG_COMMIT"', 'test "$COMMIT" = "${TAG_COMMIT:-$TAG_OBJECT}"'],
+    ['CI status ignored', '-f status=success', '-f status=completed'],
+    ['preview publication', '--draft=false --latest', '--draft=false --latest=false --prerelease'],
     ['tag updates', 'github.event.created && !github.event.deleted', 'github.event.deleted'],
     ['parallel duplicate publication', 'cancel-in-progress: false', 'cancel-in-progress: true'],
     ['manual publication', "if: github.event_name == 'push' && needs.verify.outputs.already_published == 'false'", 'if: always()'],

@@ -1,10 +1,10 @@
 # Release runbook
 
-To publish Burrow, push a version tag for the current `master` commit. GitHub Actions checks the source and installers on three platforms, uploads the files to a draft, and verifies asset names and SHA-256 digests before publishing. A stable version becomes Latest. A prerelease stays off Latest.
+To publish Burrow, push an annotated `vMAJOR.MINOR.PATCH` tag for the current `master` commit after its CI passes. GitHub Actions checks that exact revision and its installers on three platforms, uploads verified assets to a draft, and checks their names and SHA-256 digests before publishing the release as Latest.
 
 ## Prepare an exact candidate
 
-Current numbering uses plain `MAJOR.MINOR.PATCH`, without `next.N`: [package.json version](../../package.json). New features increment MINOR and fixes increment PATCH; development versions use `0.x.y`. Preview status is shown separately. `0.14.0` follows the published [0.13.0](https://github.com/376east/burrow/releases/tag/v0.13.0). Local installers from the former `1.0.0-next.*` branch have a higher SemVer number and require a manual transition; automatic downgrades are not enabled.
+The [package.json version](../../package.json) uses `MAJOR.MINOR.PATCH`. Increment MINOR for new features or PATCH for fixes. Local installers from the historical `1.0.0-next.*` branch require a manual transition because their versions are higher and automatic downgrades are disabled.
 
 Start on a clean branch. Commit the candidate version and its matching `CHANGELOG.md` section before generating the release report.
 
@@ -41,7 +41,7 @@ Use manual dispatch to verify a pushed candidate branch. The workflow checks the
 gh workflow run release.yml --ref <candidate-branch> -f version=<version> -f commit=<candidate-sha>
 ```
 
-After merging into `master`, push a single new tag on the current commit of that branch.
+After merging into `master`, wait for its push CI to pass. Push a single new annotated tag on that exact commit.
 
 ```bash
 git fetch origin master
@@ -62,7 +62,7 @@ Each platform tests an upgrade from the previous public stable release when one 
 
 ## Failure and rollback
 
-- Prerelease tags stay non-latest; stable tags become latest only through the same protected publication job.
+- Use the manual build for candidate packages. Public releases use plain version tags.
 - If evidence, smoke, or OS trust behavior fails, withdraw or mark the release non-latest where the host permits, investigate, and publish a new patch when ready.
 - Never move or overwrite an existing stable tag or asset. Do not replace bytes under an existing version.
 - Regenerate the report whenever the candidate commit or artifact set changes; an old report is intentionally rejected as stale.
