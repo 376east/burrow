@@ -24,7 +24,7 @@ Checksums detect corruption or asset replacement only when users compare them wi
 
 ## Verification and maintenance limits
 
-- The XMCL dependency chain has been updated: on 2026-10-05 `npm run audit:prod` reports 0 vulnerabilities in production dependencies; see [installer fixes and provenance](../../vendor/README.md) and [passing Next.7 CI](https://github.com/malyarq/burrow/actions/runs/37166880329). This does not audit development dependencies or establish real Minecraft/Java installation or coverage of every loader. Real game checks remain a separate [planned task](../../PLAN.md).
+- The XMCL dependency chain has been updated: on 2026-10-05 `npm run audit:prod` reports 0 vulnerabilities in production dependencies; see [installer fixes and provenance](../../vendor/README.md) and [passing Next.7 CI](https://github.com/376east/burrow/actions/runs/37166880329). This does not audit development dependencies or establish real Minecraft/Java installation or coverage of every loader. Real game checks remain a separate [planned task](../../PLAN.md).
 
 - The XMCL bytebuffer compatibility correction is applied by a validated postinstall script. It should be replaced by an upstream fix or a managed package patch.
 - Visual regression baselines are defined for macOS Chromium. Behavioral browser checks also run on Windows, but do not establish native-dialog, window-manager, or graphics-driver behavior on other platforms.
@@ -35,4 +35,4 @@ Checksums detect corruption or asset replacement only when users compare them wi
 - An unknown-developer warning on Windows or macOS is expected without publisher signing and notarization.
 - `npm run verify` does not package the application and does not run visual or real installation tests; see [Testing](testing.md).
 
-The project stop condition is documented in the short [product gate](roadmap.md). Report an ordinary regression through [GitHub Issues](https://github.com/malyarq/burrow/issues/new) and a vulnerability according to [SECURITY.md](../../SECURITY.md).
+The project stop condition is documented in the short [product gate](roadmap.md). Report an ordinary regression through [GitHub Issues](https://github.com/376east/burrow/issues/new) and a vulnerability according to [SECURITY.md](../../SECURITY.md).
