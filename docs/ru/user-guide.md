@@ -14,31 +14,31 @@
 
 ## Установка
 
-1. Откройте [последний релиз на GitHub](https://github.com/malyarq/burrow/releases/latest).
+1. Откройте [последний релиз на GitHub](https://github.com/376east/burrow/releases/latest).
 2. Скачайте файл для своей операционной системы и `SHA256SUMS.txt`.
 3. Сравните SHA-256 файла с соответствующей строкой в `SHA256SUMS.txt`.
 4. Установите или запустите приложение.
 
 | Платформа | Файл | Установка |
 | --- | --- | --- |
-| Windows | `Burrow-Windows-<version>-Setup.exe` | Запустите установщик. |
-| macOS | `Burrow-Mac-<version>-Installer.dmg` | Откройте образ и перенесите Burrow в Applications. |
-| Linux | `Burrow-Linux-<version>.AppImage` | Разрешите выполнение файла и запустите его. |
+| Windows | `Burrow-Next-Windows-<version>-Setup.exe` | Запустите установщик. |
+| macOS | `Burrow-Next-Mac-<version>-Installer.dmg` | Откройте образ и перенесите Burrow в Applications. |
+| Linux | `Burrow-Next-Linux-<version>.AppImage` | Разрешите выполнение файла и запустите его. |
 
-Windows-пакеты и macOS DMG пока не подписаны издателем. Внутри локальной macOS-сборки может быть ad-hoc подпись, но она только позволяет запускать приложение после настройки fuses и не подтверждает издателя. Предупреждение о неизвестном разработчике ожидаемо, но само по себе ничего не говорит о безопасности файла. Проверьте, что файл скачан с `github.com/malyarq/burrow`, и сравните контрольную сумму.
+Windows-пакеты и macOS DMG пока не подписаны издателем. Внутри локальной macOS-сборки может быть ad-hoc подпись, но она только позволяет запускать приложение после настройки fuses и не подтверждает издателя. Предупреждение о неизвестном разработчике ожидаемо, но само по себе ничего не говорит о безопасности файла. Проверьте, что файл скачан с `github.com/376east/burrow`, и сравните контрольную сумму.
 
 ### Проверка скачанного файла
 
 macOS или Linux:
 
 ```bash
-shasum -a 256 Burrow-<platform>-<version>.<extension>
+shasum -a 256 Burrow-Next-<platform>-<version>.<extension>
 ```
 
 Windows PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\Burrow-Windows-<version>-Setup.exe
+Get-FileHash -Algorithm SHA256 .\Burrow-Next-Windows-<version>-Setup.exe
 ```
 
 Полученное значение должно совпасть со строкой в `SHA256SUMS.txt`. Если значения отличаются, файл нельзя использовать.
@@ -100,6 +100,6 @@ LAN discovery и UPnP зависят от локальной сети и роу�
 
 ## Помощь
 
-Сначала откройте [решение проблем](troubleshooting.md). Если это не помогло, нажмите **Настройки → Лаунчер → Сообщить о проблеме на GitHub** или создайте [GitHub Issue](https://github.com/malyarq/burrow/issues/new). Добавьте шаги воспроизведения, а экспорт консоли прикладывайте только после удаления секретов и личных путей.
+Сначала откройте [решение проблем](troubleshooting.md). Если это не помогло, нажмите **Настройки → Лаунчер → Сообщить о проблеме на GitHub** или создайте [GitHub Issue](https://github.com/376east/burrow/issues/new). Добавьте шаги воспроизведения, а экспорт консоли прикладывайте только после удаления секретов и личных путей.
 
 Об уязвимостях сообщайте приватно по правилам из [SECURITY.md](../../SECURITY.md).

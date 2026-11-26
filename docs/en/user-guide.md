@@ -14,31 +14,31 @@ Appearance settings offer Neutral, Warm Stone and Ocean. Midnight is available o
 
 ## Install
 
-1. Open the [latest GitHub release](https://github.com/malyarq/burrow/releases/latest).
+1. Open the [latest GitHub release](https://github.com/376east/burrow/releases/latest).
 2. Download the package for your operating system and `SHA256SUMS.txt`.
 3. Compare the package SHA-256 with the matching line in `SHA256SUMS.txt`.
 4. Install or run the package.
 
 | Platform | Package | Installation |
 | --- | --- | --- |
-| Windows | `Burrow-Windows-<version>-Setup.exe` | Run the installer. |
-| macOS | `Burrow-Mac-<version>-Installer.dmg` | Open the image and move Burrow to Applications. |
-| Linux | `Burrow-Linux-<version>.AppImage` | Mark the file executable, then run it. |
+| Windows | `Burrow-Next-Windows-<version>-Setup.exe` | Run the installer. |
+| macOS | `Burrow-Next-Mac-<version>-Installer.dmg` | Open the image and move Burrow to Applications. |
+| Linux | `Burrow-Next-Linux-<version>.AppImage` | Mark the file executable, then run it. |
 
-Windows packages and macOS DMGs are not publisher-signed. The local macOS app may carry an ad-hoc signature, but that only makes the fused binary runnable and does not identify the publisher. An unknown-developer warning is expected; it does not prove that a file is safe. Verify that the download URL belongs to `github.com/malyarq/burrow` and compare its checksum before deciding whether to run it.
+Windows packages and macOS DMGs are not publisher-signed. The local macOS app may carry an ad-hoc signature, but that only makes the fused binary runnable and does not identify the publisher. An unknown-developer warning is expected; it does not prove that a file is safe. Verify that the download URL belongs to `github.com/376east/burrow` and compare its checksum before deciding whether to run it.
 
 ### Check the download
 
 macOS or Linux:
 
 ```bash
-shasum -a 256 Burrow-<platform>-<version>.<extension>
+shasum -a 256 Burrow-Next-<platform>-<version>.<extension>
 ```
 
 Windows PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\Burrow-Windows-<version>-Setup.exe
+Get-FileHash -Algorithm SHA256 .\Burrow-Next-Windows-<version>-Setup.exe
 ```
 
 Compare the printed value with `SHA256SUMS.txt`. A mismatch means the file must not be used.
@@ -100,6 +100,6 @@ Anonymous product analytics is disabled by default. First run presents two expli
 
 ## Get help
 
-Start with [Troubleshooting](troubleshooting.md). If the problem remains, use **Settings → Launcher → Report a problem on GitHub** or open a [GitHub issue](https://github.com/malyarq/burrow/issues/new). Include reproduction steps and only attach exported console output after removing secrets and personal paths.
+Start with [Troubleshooting](troubleshooting.md). If the problem remains, use **Settings → Launcher → Report a problem on GitHub** or open a [GitHub issue](https://github.com/376east/burrow/issues/new). Include reproduction steps and only attach exported console output after removing secrets and personal paths.
 
 Report security vulnerabilities privately according to [SECURITY.md](../../SECURITY.md).
